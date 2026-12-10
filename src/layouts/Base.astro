@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import type { Lang } from '../data/site';
-import { contacts, socials } from '../data/site';
+import { contacts, socials, tendertestUrl } from '../data/site';
 import { t, href, nav } from '../i18n';
 
 interface Props { lang: Lang; title?: string; description?: string; alt: string }
@@ -57,7 +57,10 @@ const path = Astro.url.pathname;
       </div>
       <div>
         <h4>{lang === 'uk' ? 'Розділи' : 'Sections'}</h4>
-        <ul>{nav.map((k) => <li><a href={href(k, lang)}>{s[k]}</a></li>)}</ul>
+        <ul>
+          {nav.map((k) => <li><a href={href(k, lang)}>{s[k]}</a></li>)}
+          <li><a href={tendertestUrl} target="_blank" rel="noopener">TenderTest ↗</a></li>
+        </ul>
       </div>
       <div>
         <h4>{lang === 'uk' ? 'Соцмережі' : 'Social media'}</h4>
