@@ -1,32 +1,37 @@
 ---
 import type { Lang } from '../data/site';
-import { appealTopics, regions } from '../data/site';
+import { appealTopics, regions, turnstileSiteKey } from '../data/site';
 import { href } from '../i18n';
 interface Props { lang: Lang; compact?: boolean }
 const { lang, compact = false } = Astro.props;
 const uk = lang === 'uk';
 const L = uk
-  ? { pib: 'Прізвище, ім\'я, по батькові', phone: 'Телефон', email: 'Email', region: 'Область', city: 'Населений пункт', topic: 'Тема звернення', text: 'Текст звернення', files: 'Файли (необов\'язково, до 10 МБ)', choose: 'Оберіть…', consent: 'Я даю згоду на обробку моїх персональних даних відповідно до Закону України «Про захист персональних даних» і', policy: 'Політики приватності', send: 'Надіслати звернення', ok: 'Звернення прийнято. Ваш номер:', okNote: 'Збережіть цей номер: за ним можна перевірити статус звернення.', err: 'Не вдалося надіслати. Спробуйте ще раз або напишіть на zvernennia@kamelchuk.org.', sending: 'Надсилаємо…' }
-  : { pib: 'Full name', phone: 'Phone', email: 'Email', region: 'Region', city: 'City / town', topic: 'Topic', text: 'Your appeal', files: 'Files (optional, up to 10 MB)', choose: 'Choose…', consent: 'I consent to the processing of my personal data under the Law of Ukraine "On Personal Data Protection" and the', policy: 'Privacy Policy', send: 'Send appeal', ok: 'Your appeal has been received. Your number:', okNote: 'Please keep this number: you can use it to check the status of your appeal.', err: 'Could not send. Please try again or write to zvernennia@kamelchuk.org.', sending: 'Sending…' };
+  ? { pib: 'Прізвище, ім\'я, по батькові', phone: 'Телефон', email: 'Email', region: 'Область', city: 'Населений пункт', topic: 'Тема звернення', text: 'Текст звернення', files: 'Файли (необов\'язково, до 10 МБ)', choose: 'Оберіть…', consent: 'Я даю згоду на обробку моїх персональних даних відповідно до Закону України «Про захист персональних даних» і', policy: 'Політики приватності', send: 'Надіслати звернення', ok: 'Звернення прийнято. Ваш номер:', okNote: 'Збережіть цей номер: за ним можна перевірити статус звернення.', err: 'Не вдалося надіслати. Спробуйте ще раз або напишіть на zvernennia@kamelchuk.org.', tooMany: 'Забагато звернень з вашої адреси. Спробуйте пізніше або напишіть на zvernennia@kamelchuk.org.', invalid: 'Перевірте поля: телефон (від 9 цифр), email і текст звернення (від 10 символів). Дозволені файли: PDF, JPG, PNG, DOC, DOCX, до 5 штук.', captcha: 'Підтвердьте, що ви не робот, і надішліть ще раз.', sending: 'Надсилаємо…' }
+  : { pib: 'Full name', phone: 'Phone', email: 'Email', region: 'Region', city: 'City / town', topic: 'Topic', text: 'Your appeal', files: 'Files (optional, up to 10 MB)', choose: 'Choose…', consent: 'I consent to the processing of my personal data under the Law of Ukraine "On Personal Data Protection" and the', policy: 'Privacy Policy', send: 'Send appeal', ok: 'Your appeal has been received. Your number:', okNote: 'Please keep this number: you can use it to check the status of your appeal.', err: 'Could not send. Please try again or write to zvernennia@kamelchuk.org.', tooMany: 'Too many appeals from your address. Please try later or write to zvernennia@kamelchuk.org.', invalid: 'Please check the fields: phone (at least 9 digits), email and the text (at least 10 characters). Allowed files: PDF, JPG, PNG, DOC, DOCX, up to 5.', captcha: 'Please confirm you are not a robot and send again.', sending: 'Sending…' };
 ---
-<form class="appeal" data-ok={L.ok} data-oknote={L.okNote} data-err={L.err} data-sending={L.sending} enctype="multipart/form-data">
-  <div class="field"><label>{L.pib} *</label><input name="name" required autocomplete="name" /></div>
+<form class="appeal" data-ok={L.ok} data-oknote={L.okNote} data-err={L.err} data-toomany={L.tooMany} data-invalid={L.invalid} data-captcha={L.captcha} data-sending={L.sending} enctype="multipart/form-data">
+  <div class="field"><label>{L.pib} *</label><input name="name" required maxlength="150" autocomplete="name" /></div>
   <div class="two">
-    <div class="field"><label>{L.phone} *</label><input name="phone" type="tel" required autocomplete="tel" placeholder="+380" /></div>
-    <div class="field"><label>{L.email} *</label><input name="email" type="email" required autocomplete="email" /></div>
+    <div class="field"><label>{L.phone} *</label><input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+380" /></div>
+    <div class="field"><label>{L.email} *</label><input name="email" type="email" required maxlength="150" autocomplete="email" /></div>
   </div>
   <div class="two">
     <div class="field"><label>{L.region} *</label><select name="region" required><option value="">{L.choose}</option>{regions.map((r) => <option>{r}</option>)}</select></div>
-    <div class="field"><label>{L.city} *</label><input name="city" required /></div>
+    <div class="field"><label>{L.city} *</label><input name="city" required maxlength="100" /></div>
   </div>
   <div class="field"><label>{L.topic} *</label><select name="topic" required><option value="">{L.choose}</option>{appealTopics[lang].map((x) => <option>{x}</option>)}</select></div>
-  <div class="field"><label>{L.text} *</label><textarea name="text" rows={compact ? 4 : 7} required></textarea></div>
+  <div class="field"><label>{L.text} *</label><textarea name="text" rows={compact ? 4 : 7} required minlength="10" maxlength="8000"></textarea></div>
   <div class="field"><label>{L.files}</label><input name="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" /></div>
   <input type="hidden" name="lang" value={lang} />
+  {/* Пастка для ботів: людина цього поля не бачить. */}
+  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
   <div class="field"><label class="check"><input type="checkbox" name="consent" required /> <span>{L.consent} <a href={href('privacy', lang)} target="_blank">{L.policy}</a>.</span></label></div>
+  {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-language={lang}></div>}
   <button class="btn btn-primary" type="submit">{L.send}</button>
   <div class="result" hidden></div>
 </form>
+
+{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
   // Перехід з блоку «Мої законопроєкти»: ?bill=2386 підставляє номер законопроєкту в текст звернення.
@@ -46,14 +51,19 @@ const L = uk
       btn.disabled = true; btn.textContent = f.dataset.sending!;
       try {
         const r = await fetch('/api/appeal', { method: 'POST', body: new FormData(f) });
-        const j = await r.json();
-        if (!r.ok || !j.number) throw new Error();
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.number) {
+          const e = String(j.error ?? '');
+          throw new Error(r.status === 429 ? 'toomany' : e === 'captcha' ? 'captcha' : /^(invalid|missing|file type|too many files)/.test(e) ? 'invalid' : 'err');
+        }
         f.querySelectorAll('.field, button').forEach((el) => ((el as HTMLElement).hidden = true));
         out.className = 'result ok';
         out.innerHTML = `<p>${f.dataset.ok}</p><p class="num">${j.number}</p><p>${f.dataset.oknote}</p>`;
-      } catch {
+      } catch (e) {
         out.className = 'result err';
-        out.textContent = f.dataset.err!;
+        const k = (e as Error).message;
+        out.textContent = (k && f.dataset[k]) || f.dataset.err!;
+        (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
       }
       out.hidden = false; btn.disabled = false; btn.textContent = label;
     });
@@ -63,6 +73,8 @@ const L = uk
 <style>
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
   @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .cf-turnstile { margin: 4px 0 16px; }
   .result { margin-top: 16px; padding: 16px; border-radius: 10px; }
   .result.ok { background: #dffcf8; }
   .result.err { background: #ffecec; color: #8a1c1c; }
