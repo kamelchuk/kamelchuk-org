@@ -81,7 +81,7 @@ export const topics = [
 export type Pillar = (typeof topics)[number]['id'];
 
 // Cloudflare Turnstile (захист форми звернень від ботів). Публічний ключ сайту; секрет — у Worker (TURNSTILE_SECRET).
-export const turnstileSiteKey = '';
+export const turnstileSiteKey = '0x4AAAAAAGvTLlBiEuSSaydv';
 
 export const appealTopics = {
   uk: ['Соціальний захист', 'Енергетика і комунальні послуги', 'Підтримка військових і ветеранів', 'Бізнес і економіка', 'Правова допомога', 'Інфраструктура громади', 'Інше'],
