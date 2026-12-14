@@ -49,7 +49,11 @@ export const orgs = [
   { url: 'https://hrc.org.ua', uk: 'Центр Відновлення (HRC)', en: 'Recovery Center (HRC)' },
   { url: 'https://isgua.org.ua', uk: 'Інститут Стратегії Громади', en: 'Community Strategy Institute' },
   { url: 'https://politix.org.ua', uk: 'Politix', en: 'Politix' },
+  { url: 'https://tendertest.org.ua', uk: 'TenderTest — перевірка тендерів на ризики', en: 'TenderTest — public procurement risk checks' },
 ];
+
+/** Публічна платформа перевірки тендерів Prozorro (ГО «Українська Нація»). */
+export const tendertestUrl = 'https://tendertest.org.ua';
 
 export const topics = [
   {
