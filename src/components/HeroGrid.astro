@@ -2,13 +2,13 @@
 import { getCollection } from 'astro:content';
 import type { Lang } from '../data/site';
 import { photos, socials, topics } from '../data/site';
-import { videoOfDay, photoOfDay, myActions } from '../data/today';
+import ProjectPlates from './ProjectPlates.astro';
+import { videoOfDay, myActions } from '../data/today';
 import { t, href, fmtDate } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang); const uk = lang === 'uk';
 const tg = socials.find((x) => x.name === 'Telegram')!.url;
-const ig = socials.find((x) => x.name === 'Instagram')!.url;
 const yt = socials.find((x) => x.name === 'YouTube')!.url;
 const plain = (md: string) => md.replace(/[#*_>\[\]()`]/g, '').replace(/\s+/g, ' ').trim();
 const news = (await getCollection('news', (e) => e.id.startsWith(lang + '/') && !e.data.draft))
@@ -52,6 +52,7 @@ const portrait = '/images/yurii-portrait.jpg';
 
     <!-- Права колонка -->
     <div class="col right">
+      <ProjectPlates lang={lang} />
       <div class="box">
         <div class="col-head"><span class="eyebrow">{uk ? 'Відео дня' : 'Video of the day'}</span><a href={yt} target="_blank" rel="noopener">YouTube →</a></div>
         <a class="video" href={`https://www.youtube.com/watch?v=${videoOfDay.id}`} target="_blank" rel="noopener">
@@ -59,10 +60,6 @@ const portrait = '/images/yurii-portrait.jpg';
           <span class="play">▶</span>
         </a>
         <p class="cap">{videoOfDay.title[lang]}</p>
-      </div>
-      <div class="box">
-        <div class="col-head"><span class="eyebrow">{uk ? 'Фото дня' : 'Photo of the day'}</span><a href={ig} target="_blank" rel="noopener">Instagram →</a></div>
-        <a class="pic" href={photoOfDay.link || ig} target="_blank" rel="noopener">{photoOfDay.image ? <img src={photoOfDay.image} alt={photoOfDay.caption[lang]} loading="lazy" referrerpolicy="no-referrer" /> : <span>{photoOfDay.caption[lang]}</span>}</a>
       </div>
       {myActions.items[lang].length > 0 && <div class="box">
         <div class="col-head"><span class="eyebrow">{uk ? 'Мої дії' : 'What I did'}</span><span class="muted-s">{myActions.week[lang]}</span></div>
@@ -74,7 +71,7 @@ const portrait = '/images/yurii-portrait.jpg';
 
 <style>
   .hg { background: #1b1c21; color: #fff; padding: 32px 0 40px; }
-  .hg-grid { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 28px; max-width: 1320px; }
+  .hg-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.05fr); gap: 28px; max-width: 1320px; }
   .col { min-width: 0; }
   .eyebrow { color: var(--accent); }
   .col-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
@@ -102,22 +99,19 @@ const portrait = '/images/yurii-portrait.jpg';
   .nx { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.68); margin: 6px 0 0; }
   /* права */
   .right { display: flex; flex-direction: column; gap: 22px; }
-  .video, .pic { position: relative; display: grid; place-items: center; aspect-ratio: 16/8.5; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #2c2f38, #15161a); text-decoration: none; }
-  .pic { aspect-ratio: 16/9; }
-  .pic img { object-position: center 30%; }
-  .pic span { color: rgba(255,255,255,.45); font-size: .85rem; }
-  .video img, .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .video { position: relative; display: grid; place-items: center; aspect-ratio: 16/8.5; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #2c2f38, #15161a); text-decoration: none; }
+  .video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .play { position: relative; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #062b28; display: grid; place-items: center; font-size: 1.1rem; padding-left: 3px; }
   .cap { font-size: .86rem; color: rgba(255,255,255,.78); margin: 8px 0 0; }
   .acts { margin: 0; padding-left: 18px; font-size: .88rem; color: rgba(255,255,255,.78); display: grid; gap: 6px; }
   @media (max-width: 1100px) {
     .hg-grid { grid-template-columns: 1fr 1fr; }
-    .right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
     .mid { border-right: 0; padding-right: 0; }
   }
   @media (max-width: 760px) {
     .hg-grid { grid-template-columns: 1fr; }
-    .right { grid-template-columns: 1fr; }
+    .right { grid-template-columns: minmax(0, 1fr); }
     .mid { border: 0; padding: 0; }
     .photo { aspect-ratio: 1/1; max-height: 360px; }
   }
