@@ -6,8 +6,10 @@ import type { Lang } from '../data/site';
 import data from '../data/bills.json';
 import { billsWhy } from '../data/bills-why';
 import { href } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+// compact: спершу три ключові документи без цифр (цифри є у звітах вище), решта за кнопкою.
+interface Props { lang: Lang; compact?: boolean }
+const { lang, compact = false } = Astro.props;
+const TOP = ['2390', '6133', '12183'];
 const uk = lang === 'uk';
 
 const OK = ['Закон підписано', 'Постанову підписано'];
@@ -38,22 +40,22 @@ const L = uk
       src: 'Data source', srcName: 'Open Data Portal of the Verkhovna Rada of Ukraine', asOf: 'Data as of', titlesNote: 'Titles and statuses are shown in Ukrainian, as registered in parliament.',
     };
 
-const featured = (n: string) => (billsWhy[n] ? 1 : 0);
+const featured = (n: string) => (compact && TOP.includes(n) ? 2 + TOP.length - TOP.indexOf(n) : billsWhy[n] ? 1 : 0);
 const bills = [...data.bills].sort((a, b) => featured(b.number) - featured(a.number) || b.date.localeCompare(a.date));
 const appeal = href('appeal', lang);
 ---
-<section class="section soft my-bills" id="bills">
+<section class:list={['section', 'my-bills', compact ? 'few' : 'soft']} id="bills">
   <div class="wrap">
     <div class="eyebrow">{L.eyebrow}</div>
     <h2>{L.title}</h2>
     <p class="lead">{L.lead}</p>
 
-    <div class="stats">
+    {!compact && <div class="stats">
       <div><b>{data.stats.own}</b><span>{L.s1}</span></div>
       <div><b>{data.stats.ownPassed}</b><span>{L.s2}</span></div>
       <div><b>{data.stats.coauthored}</b><span>{L.s3}</span></div>
       <div><b>{data.stats.coauthoredLaws}</b><span>{L.s4}</span></div>
-    </div>
+    </div>}
 
     <div class="filters" data-bills-filters>
       <button type="button" class="chip" data-f="all" aria-pressed="true">{L.all}</button>
@@ -93,6 +95,9 @@ const appeal = href('appeal', lang);
       <p class="muted none" hidden data-bills-none>{L.none}</p>
     </div>
 
+    {compact && <button type="button" class="btn btn-outline more" data-bills-more>{uk ? `Усі законопроєкти (${bills.length})` : `All bills (${bills.length})`}</button>}
+    <noscript><style is:inline>.my-bills.few .bill { display: grid !important } .my-bills .more { display: none }</style></noscript>
+
     <p class="note muted">
       {L.src}: <a href={data.source} target="_blank" rel="noopener">{L.srcName}</a>. {L.asOf} {fmt(data.updated)}. {L.titlesNote}
     </p>
@@ -118,6 +123,10 @@ const appeal = href('appeal', lang);
       none.hidden = n > 0;
       root.querySelectorAll<HTMLElement>('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
     };
+    root.querySelector('[data-bills-more]')?.addEventListener('click', () => {
+      root.classList.remove('few');
+      cards[3]?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    });
     root.querySelector('[data-bills-filters]')!.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('.chip');
       if (b) { f = b.dataset.f!; apply(); }
@@ -142,6 +151,10 @@ const appeal = href('appeal', lang);
   .list { display: grid; gap: 16px; }
   .bill { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; display: grid; gap: 12px; min-width: 0; }
   .bill[hidden] { display: none; }
+  .few .bill:nth-child(n + 4), .few .filters, .few .count { display: none; }
+  .my-bills:not(.few) .more { display: none; }
+  .more { margin-top: 20px; }
+  .my-bills { scroll-margin-top: 72px; }
   .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .num { font-weight: 700; color: var(--ink); }
   .pill { font-size: .75rem; font-weight: 700; padding: .25em .8em; border-radius: 999px; }
