@@ -1,0 +1,58 @@
+---
+// Блок «Соціальні проєкти». Дані: src/data/projects.ts.
+import type { Lang } from '../data/site';
+import { projects, upcoming, host, type Project } from '../data/projects';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const uk = lang === 'uk';
+const src = (p: Project) => `/images/projects/${p.logo}`;
+---
+<section class="section" id="proiekty"><div class="wrap">
+  <div class="eyebrow">{uk ? 'Спільно з ГО «Українська Нація»' : 'Together with the NGO Ukrainian Nation'}</div>
+  <h2>{uk ? 'Соціальні проєкти' : 'Social projects'}</h2>
+  <p class="lead muted">{uk ? 'Безкоштовні сервіси, які ми створюємо разом із громадською організацією «Українська Нація».' : 'Free services we build together with the NGO Ukrainian Nation.'}</p>
+  <div class="grid pjs">
+    {projects.map((p) => (
+      <article class="card pj">
+        <div class="lg">
+          {p.logo && <img src={src(p)} alt="" width="52" height="52" loading="lazy" />}
+          {p.word === 'polityka' && <span class="w-pol" aria-hidden="true">polityka<small>.org.ua</small></span>}
+        </div>
+        <h3>{p[lang].t}</h3>
+        <p class="muted">{p[lang].d}</p>
+        {p[lang].note && <span class="tag">{p[lang].note}</span>}
+        <a class="go" href={p.url} target="_blank" rel="noopener">{host(p)} ↗</a>
+      </article>
+    ))}
+  </div>
+  <h3 class="sub">{uk ? 'У роботі' : 'In progress'}</h3>
+  <div class="grid g2">
+    {upcoming.map((p) => (
+      <div class="up">
+        {p.logo ? <img src={src(p)} alt="" width="52" height="52" loading="lazy" /> : <span class="w-zb" aria-hidden="true">Zbir<b>Test</b></span>}
+        <div><strong>{p[lang].t}</strong> <span class="muted">{host(p)}</span><p class="muted">{p[lang].d}</p></div>
+      </div>
+    ))}
+  </div>
+</div></section>
+
+<style>
+  #proiekty { scroll-margin-top: 72px; }
+  .lead { max-width: 720px; margin: 0 0 28px; font-size: 1.06rem; }
+  .pjs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .pj { display: flex; flex-direction: column; align-items: flex-start; }
+  .pj h3 { font-size: 1.12rem; line-height: 1.3; margin: 16px 0 6px; }
+  .pj p { font-size: .94rem; margin: 0 0 10px; }
+  .lg { height: 52px; display: flex; align-items: center; }
+  .go { margin-top: auto; padding: 10px 0; font-weight: 700; font-size: .9rem; color: var(--accent-ink); text-decoration: none; }
+  .go:hover { text-decoration: underline; }
+  .w-pol { font: 700 1.85rem/1 Georgia, 'Times New Roman', serif; color: #14213d; }
+  .w-pol small { font: 500 .92rem var(--font-body); color: #5a6173; }
+  .w-zb { font-size: 1.7rem; line-height: 1; color: #111; }
+  .sub { font-size: 1.25rem; margin: 40px 0 16px; }
+  .up { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; border: 2px dashed #c3c9d4; border-radius: var(--radius); padding: 18px 22px; }
+  .up > div { flex: 1 1 200px; min-width: 0; }
+  .up strong { font-family: var(--font-head); }
+  .up span.muted { font-size: .88rem; }
+  .up p { margin: 2px 0 0; font-size: .94rem; }
+</style>
