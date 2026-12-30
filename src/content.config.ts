@@ -17,8 +17,4 @@ const post = z.object({
 export const collections = {
   news: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/news' }), schema: post }),
   blog: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/blog' }), schema: post }),
-  media: defineCollection({
-    loader: glob({ pattern: '**/*.md', base: './src/content/media' }),
-    schema: post.extend({ youtube: z.string() }),
-  }),
 };
