@@ -6,13 +6,14 @@ import Projects from '../components/Projects.astro';
 import ReportRows from '../components/ReportRows.astro';
 import { getCollection } from 'astro:content';
 import type { Lang } from '../data/site';
-import { photos } from '../data/site';
+import { photos, contacts } from '../data/site';
 import { activityMenu, roles, commissions, commissionsSource } from '../data/activity';
 import { t, href, type RouteKey } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const s = t(lang); const uk = lang === 'uk';
 const news = (await getCollection('news', (e) => e.id.startsWith(lang + '/') && !e.data.draft))
   .sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const office = contacts.offices[0];
 const link = (to: string) => (to.startsWith('#') ? to : href(to as RouteKey, lang));
 ---
 <Base lang={lang} title={s.activity} alt={href('activity', uk ? 'en' : 'uk')}>
@@ -67,6 +68,20 @@ const link = (to: string) => (to.startsWith('#') ? to : href(to as RouteKey, lan
   </div></section>
 
   <MyBills lang={lang} compact />
+
+  <section class="section soft" id="okruh"><div class="wrap">
+    <div class="rh"><div><div class="eyebrow">{uk ? 'Львівська область' : 'Lviv region'}</div><h2>{uk ? 'Округ №124' : 'District No. 124'}</h2></div>
+      <a class="btn btn-outline" href={href('district', lang)}>{uk ? 'Сторінка округу' : 'District page'}</a></div>
+    <div class="card dst">
+      <div><h3>{office.name[lang]}</h3>
+        <p>{office.address[lang]}</p>
+        <p>{uk ? 'Відповідальний за прийом звернень' : 'Responsible for appeals'}: <strong>{office.person[lang]}</strong></p></div>
+      <div><p><a class="tel" href={`tel:${office.phone.replace(/\s/g, '')}`}>{office.phone}</a></p>
+        <p>{s.hours}: {contacts.hours[lang]}</p></div>
+      <a class="btn btn-primary" href={href('appeal', lang)}>{s.appeal}</a>
+    </div>
+  </div></section>
+
   <Projects lang={lang} />
 </Base>
 
@@ -82,7 +97,11 @@ const link = (to: string) => (to.startsWith('#') ? to : href(to as RouteKey, lan
   .tabs .wrap { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
   .tabs a { flex: none; display: inline-flex; align-items: center; min-height: 52px; font: 600 .94rem var(--font-head); color: var(--ink-2); text-decoration: none; white-space: nowrap; }
   .tabs a:hover { color: var(--accent-ink); }
-  #diialnist, #novyny, #zvity { scroll-margin-top: 72px; }
+  .dst { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; }
+  .dst h3 { font-size: 1.25rem; margin: 0 0 6px; }
+  .dst p { margin: 0 0 4px; }
+  .tel { font: 700 1.2rem var(--font-head); color: var(--accent-ink); text-decoration: none; }
+  #diialnist, #novyny, #zvity, #okruh { scroll-margin-top: 72px; }
   .roles { margin-top: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
   .role { display: flex; flex-direction: column; align-items: flex-start; }
   .role h3 { font-size: 1.12rem; line-height: 1.3; margin: 14px 0 6px; }

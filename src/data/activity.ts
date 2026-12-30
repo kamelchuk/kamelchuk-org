@@ -8,11 +8,12 @@ export const activityMenu = [
   { id: 'novyny', uk: 'Новини', en: 'News' },
   { id: 'zvity', uk: 'Звіти', en: 'Reports' },
   { id: 'bills', uk: 'Мої законопроєкти', en: 'My bills' },
+  { id: 'okruh', uk: 'Округ №124', en: 'District 124' },
   { id: 'proiekty', uk: 'Соціальні проєкти', en: 'Social projects' },
 ] as const;
 
 /** Розділи, що сховані з меню верхнього рівня, бо зібрані в «Діяльності». */
-export const insideActivity: RouteKey[] = ['reports', 'news'];
+export const insideActivity: RouteKey[] = ['reports', 'news', 'district'];
 
 interface Role { to: RouteKey | `#${string}`; uk: [tag: string, title: string, text: string, link: string]; en: [tag: string, title: string, text: string, link: string] }
 export const roles: Role[] = [

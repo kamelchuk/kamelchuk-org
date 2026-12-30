@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const uk = lang === 'uk';
 const src = (p: Project) => `/images/projects/${p.logo}`;
 ---
-<section class="section soft" id="proiekty"><div class="wrap">
+<section class="section" id="proiekty"><div class="wrap">
   <div class="eyebrow">{uk ? 'Спільно з ГО «Українська Нація»' : 'Together with the NGO Ukrainian Nation'}</div>
   <h2>{uk ? 'Соціальні проєкти' : 'Social projects'}</h2>
   <p class="lead muted">{uk ? 'Безкоштовні сервіси, які ми створюємо разом із громадською організацією «Українська Нація».' : 'Free services we build together with the NGO Ukrainian Nation.'}</p>
