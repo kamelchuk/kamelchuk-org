@@ -1,0 +1,32 @@
+---
+// Власний перелік питань дня (не оригінал від фракції).
+import type { Lang } from '../data/site';
+import { type AgendaDay, cardUrl, dayUrl, stageLabel } from '../data/agenda';
+interface Props { day: AgendaDay; lang: Lang }
+const { day, lang } = Astro.props;
+const uk = lang === 'uk';
+const url = dayUrl(day.date, lang);
+const L = uk
+  ? { init: 'Ініціатори', com: 'Комітет', dec: 'Рішення комітету', alt: 'Альтернативний', an: 'Аналіз', card: 'Картка на сайті ВР ↗' }
+  : { init: 'Sponsors', com: 'Committee', dec: 'Committee decision', alt: 'Alternative', an: 'Analysis', card: 'Rada record ↗' };
+---
+<ol class="ag-list">
+  {day.items.map((b) => (
+    <li class="ag-row" id={b.no}>
+      <div class="ag-no"><strong>№{b.no}</strong><span>{stageLabel(b.stage, lang)}</span></div>
+      <div class="ag-main">
+        <h3 lang="uk">{b.fullTitle}</h3>
+        <dl>
+          <div><dt>{L.init}</dt><dd lang="uk">{b.initiators}</dd></div>
+          {b.alternative && <div><dt>{L.alt} {b.alternative.no}</dt><dd lang="uk">{b.alternative.initiators}</dd></div>}
+          <div><dt>{L.com}</dt><dd lang="uk">{b.committee}</dd></div>
+          {b.committeeDecision && <div><dt>{L.dec}</dt><dd lang="uk">{b.committeeDecision}</dd></div>}
+        </dl>
+        <div class="ag-links">
+          <a href={`${url}#analiz-${b.no}`} data-ag="an" data-no={b.no}>{L.an}</a>
+          <a href={cardUrl(b.card)} target="_blank" rel="noopener">{L.card}</a>
+        </div>
+      </div>
+    </li>
+  ))}
+</ol>

@@ -5,6 +5,7 @@ export const routes = {
   about: { uk: '/pro-mene/', en: '/en/about/' },
   positions: { uk: '/pozytsiia/', en: '/en/positions/' },
   activity: { uk: '/diialnist/', en: '/en/activity/' },
+  agenda: { uk: '/poriadok-dennyi/', en: '/en/agenda/' },
   district: { uk: '/okruh-124/', en: '/en/district-124/' },
   party: { uk: '/partiia/', en: '/en/party/' },
   reports: { uk: '/zvity/', en: '/en/reports/' },
@@ -16,13 +17,13 @@ export const routes = {
 } as const;
 export type RouteKey = keyof typeof routes;
 
-export const nav: RouteKey[] = ['about', 'positions', 'activity', 'district', 'party', 'reports', 'news', 'blog', 'media'];
+export const nav: RouteKey[] = ['about', 'positions', 'activity', 'agenda', 'district', 'party', 'reports', 'news', 'blog', 'media'];
 
 const dict = {
   uk: {
     name: 'Юрій Камельчук',
     role: 'Народний депутат України · Лідер партії «Українська Нація»',
-    about: 'Про мене', positions: 'Позиція', activity: 'Діяльність', district: 'Округ №124', party: 'Партія',
+    about: 'Про мене', positions: 'Позиція', activity: 'Діяльність', agenda: 'Порядок денний', district: 'Округ №124', party: 'Партія',
     reports: 'Звіти депутата', news: 'Новини', blog: 'Блог', media: 'Медіа', appeal: 'Написати звернення',
     privacy: 'Політика приватності', home: 'Головна',
     readMore: 'Читати далі', allNews: 'Усі новини', subscribe: 'Підписатися',
@@ -36,7 +37,7 @@ const dict = {
   en: {
     name: 'Yurii Kamelchuk',
     role: 'Member of Parliament of Ukraine · Leader of the Ukrainian Nation party',
-    about: 'About', positions: 'Positions', activity: 'Activity', district: 'District 124', party: 'Party',
+    about: 'About', positions: 'Positions', activity: 'Activity', agenda: 'Rada agenda', district: 'District 124', party: 'Party',
     reports: 'Reports', news: 'News', blog: 'Blog', media: 'Media', appeal: 'Send an appeal',
     privacy: 'Privacy policy', home: 'Home',
     readMore: 'Read more', allNews: 'All news', subscribe: 'Subscribe',

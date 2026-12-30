@@ -1,0 +1,154 @@
+---
+// Календар засідань: /poriadok-dennyi/
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import AgendaDialog from '../components/AgendaDialog.astro';
+import type { Lang } from '../data/site';
+import { days, planned, dayUrl, cardUrl, stageLabel, fmtDay, countLabel } from '../data/agenda';
+import { href } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const uk = lang === 'uk';
+const L = uk
+  ? { title: 'Порядок денний Верховної Ради', eyebrow: 'Робота у Верховній Раді', lead: 'На кожен день пленарного засідання — перелік питань і аналіз кожного з них: суть, ризики, практика ЄС і висновок.',
+      prev: 'Попередній місяць', next: 'Наступний місяць', wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'], has: 'є документи', plan: 'засідання заплановано', sess: 'засідання',
+      docs: 'Документи дня', doc: 'Порядок денний', docD: 'Питання, ініціатори, комітети', an: 'Аналіз питань', anD: 'Ризики, практика ЄС, висновок', read: 'Читати на сайті', pdf: 'Завантажити PDF', items: 'Питання дня', b1: 'Перелік', b2: 'Аналіз', b3: 'ВР ↗', b3l: 'Картка на сайті ВР' }
+  : { title: 'Verkhovna Rada agenda', eyebrow: 'Work in the Verkhovna Rada', lead: 'For each plenary day: the list of items and an analysis of each one, covering substance, risks, EU practice and a conclusion. Documents are in Ukrainian.',
+      prev: 'Previous month', next: 'Next month', wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], has: 'documents available', plan: 'session scheduled', sess: 'session',
+      docs: 'Documents of the day', doc: 'Agenda', docD: 'Items, sponsors, committees', an: 'Analysis', anD: 'Risks, EU practice, conclusion', read: 'Read online', pdf: 'Download PDF', items: 'Items', b1: 'Agenda', b2: 'Analysis', b3: 'Rada ↗', b3l: 'Rada record' };
+
+const byDate = new Map(days.map((d) => [d.date, d]));
+const plan = planned.filter((d) => !byDate.has(d));
+const all = [...byDate.keys(), ...plan].sort();
+const months: string[] = [];
+if (all.length) {
+  let [y, m] = all[0].split('-').map(Number);
+  for (const last = all.at(-1)!.slice(0, 7); ;) {
+    const k = `${y}-${String(m).padStart(2, '0')}`;
+    months.push(k);
+    if (k >= last) break;
+    if (++m > 12) { m = 1; y++; }
+  }
+}
+const current = days[0]?.date.slice(0, 7) ?? months.at(-1);
+const grid = months.map((k) => {
+  const [y, m] = k.split('-').map(Number);
+  const name = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(uk ? 'uk-UA' : 'en-GB', { month: 'long', timeZone: 'UTC' });
+  return {
+    k, label: `${name[0].toUpperCase()}${name.slice(1)} ${y}`,
+    lead: (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7,
+    cells: Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => ({ d: i + 1, date: `${k}-${String(i + 1).padStart(2, '0')}` })),
+  };
+});
+---
+<Base lang={lang} title={L.title} description={L.lead} alt={href('agenda', uk ? 'en' : 'uk')}>
+  <PageHead eyebrow={L.eyebrow} title={L.title} lead={L.lead} />
+  <section class="section"><div class="wrap cols" data-agenda>
+    <div class="cal">
+      {grid.map((g, i) => (
+        <div data-month={g.k} hidden={g.k !== current}>
+          <div class="mhead">
+            <button type="button" class="ag-btn sq" data-go={i - 1} aria-label={L.prev} disabled={i === 0}>‹</button>
+            <h2>{g.label}</h2>
+            <button type="button" class="ag-btn sq" data-go={i + 1} aria-label={L.next} disabled={i === grid.length - 1}>›</button>
+          </div>
+          <div class="days wd" aria-hidden="true">{L.wd.map((x) => <span>{x}</span>)}</div>
+          <div class="days">
+            {g.cells.map((c, j) => {
+              const day = byDate.get(c.date);
+              const style = j === 0 ? `grid-column-start:${g.lead + 1}` : undefined;
+              return day
+                ? <a class="has" style={style} href={dayUrl(c.date, lang)} data-day={c.date} aria-label={`${fmtDay(c.date, lang)}: ${countLabel(day.items.length, lang)}`} aria-current={c.date === days[0].date ? 'date' : undefined}><b>{c.d}</b><small>{countLabel(day.items.length, lang)}</small></a>
+                : <span class={plan.includes(c.date) ? 'plan' : ''} style={style}><b>{c.d}</b>{plan.includes(c.date) && <small>{L.sess}</small>}</span>;
+            })}
+          </div>
+        </div>
+      ))}
+      <div class="legend muted"><span><i class="has"></i>{L.has}</span>{plan.length > 0 && <span><i class="plan"></i>{L.plan}</span>}</div>
+    </div>
+
+    <div class="panels" aria-live="polite">
+      {days.map((d, i) => {
+        const url = dayUrl(d.date, lang);
+        return (
+          <div data-panel={d.date} hidden={i > 0}>
+            <div class="eyebrow">{fmtDay(d.date, lang)}</div>
+            <h2>{L.docs}</h2>
+            <div class="two">
+              <div class="card"><strong>{L.doc}</strong><span class="muted">{L.docD}</span>
+                <a class="ag-btn dark" href={`${url}#poriadok`} data-ag="doc">{L.read}</a></div>
+              <div class="card an"><strong>{L.an}</strong><span class="muted">{L.anD}</span>
+                <a class="ag-btn accent" href={`${url}#analiz`} data-ag="an">{L.read}</a>
+                {d.analysisPdf && <a class="ag-btn" href={d.analysisPdf} download>{L.pdf}</a>}</div>
+            </div>
+            <h3>{L.items}</h3>
+            <ul class="rows">
+              {d.items.map((b) => (
+                <li><strong>{b.no}</strong><span class="t">{b.title[lang] ?? b.title.uk} <span class="muted">· {stageLabel(b.stage, lang)}</span></span>
+                  <span class="b"><a href={`${url}#${b.no}`} data-ag="doc" data-no={b.no}>{L.b1}</a><a class="a" href={`${url}#analiz-${b.no}`} data-ag="an" data-no={b.no}>{L.b2}</a><a href={cardUrl(b.card)} target="_blank" rel="noopener" aria-label={`${L.b3l} ${b.no}`}>{L.b3}</a></span></li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  </div></section>
+  <AgendaDialog lang={lang} />
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-agenda]');
+  if (root) {
+    const months = [...root.querySelectorAll<HTMLElement>('[data-month]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const cells = [...root.querySelectorAll<HTMLElement>('[data-day]')];
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const go = t.closest<HTMLElement>('[data-go]');
+      if (go) months.forEach((m, i) => { m.hidden = i !== Number(go.dataset.go); });
+      const cell = t.closest<HTMLElement>('[data-day]');
+      if (!cell || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
+      e.preventDefault();
+      cells.forEach((c) => c.toggleAttribute('aria-current', false));
+      cell.setAttribute('aria-current', 'date');
+      panels.forEach((p) => { p.hidden = p.dataset.panel !== cell.dataset.day; });
+      const p = panels.find((x) => !x.hidden);
+      if (p && p.getBoundingClientRect().top > innerHeight * 0.6) p.scrollIntoView({ block: 'start' });
+    });
+  }
+</script>
+
+<style>
+  .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start; }
+  .cal { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .mhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .mhead h2 { font-size: 1.2rem; margin: 0; }
+  .sq { width: 44px; padding: 0; border-color: var(--line); font-size: 1.2rem; }
+  .sq:disabled { opacity: .35; cursor: default; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
+  .wd { font-size: .78rem; color: var(--muted); margin-bottom: 6px; }
+  .days:not(.wd) > * { min-height: 56px; border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; text-decoration: none; }
+  .days:not(.wd) > span:not(.plan) { color: var(--muted); }
+  .days b { font-weight: 600; } .days small { font-size: .66rem; }
+  .days .has { background: var(--accent); border-color: var(--accent); color: #062b28; } .days .has b { font-weight: 700; }
+  .days .has[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .days .plan { border: 1px dashed var(--accent-ink) !important; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .8rem; margin-top: 14px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .legend i.has { background: var(--accent); } .legend i.plan { border: 1px dashed var(--accent-ink); }
+  .panels > div { scroll-margin-top: 88px; }
+  .panels h2 { font-size: 1.6rem; margin: 4px 0 16px; }
+  .panels h3 { font-size: 1.1rem; margin: 26px 0 10px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: start; }
+  .two .card { padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .two .card strong { font-family: var(--font-head); } .two .card .muted { font-size: .85rem; }
+  .two .an { border-color: var(--accent); background: #effcfa; }
+  .rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+  .rows li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 16px; }
+  .rows li + li { border-top: 1px solid var(--line); }
+  .rows strong { font-family: var(--font-head); width: 56px; } .rows .t { flex: 1 1 220px; font-size: .9rem; }
+  .rows .b { display: flex; gap: 6px; }
+  .rows .b a { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font-size: .82rem; font-weight: 600; text-decoration: none; }
+  .rows .b .a { background: #effcfa; border-color: var(--accent); }
+  @media (max-width: 960px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .cal { padding: 12px; } .days { gap: 4px; } .days small { font-size: .58rem; } }
+</style>

@@ -19,6 +19,7 @@ npm run build    # статичний сайт у dist/
 - `src/data/site.ts` — контакти, телефони приймалень, організації, теми, соцмережі, фото.
 - `src/i18n.ts` — адреси сторінок і переклади інтерфейсу.
 - `src/content/news|blog|media/{uk,en}/*.md` — публікації. Українська та англійська версії однієї публікації мають однаковий `key`.
+- `src/data/agenda/*.json` — «Порядок денний ВР», файл на день засідання, див. [docs/agenda.md](docs/agenda.md).
 - `src/views/*.astro` — сторінки (одна view на обидві мови), `src/pages/` — маршрути.
 - `worker/index.ts` — Worker: статика + API звернень (Durable Object для номерів і статусів).
 - `worker/journal/`, `src/journal/`, `src/pages/journal/` — журнал приймальні (CRM) на /journal, див. [docs/journal.md](docs/journal.md).
