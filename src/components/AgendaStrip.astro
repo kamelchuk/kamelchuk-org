@@ -1,0 +1,75 @@
+---
+// Стрічка «У Раді сьогодні» на головній: питання останнього дня з документами.
+import AgendaDialog from './AgendaDialog.astro';
+import type { Lang } from '../data/site';
+import { days, dayUrl, cardUrl, riskClass, riskLabel, stageLabel, fmtDay, countLabel } from '../data/agenda';
+import { href } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const uk = lang === 'uk';
+const day = days[0];
+const L = uk
+  ? { plenary: 'Пленарне засідання', today: 'У Раді сьогодні', next: 'Наступне засідання Ради', last: 'Останнє засідання Ради', all: 'Весь порядок денний', allAn: 'Весь аналіз дня', cal: 'Календар засідань', doc: 'Порядок денний', an: 'Аналіз', card: 'Картка на сайті ВР ↗', note: 'Оцінка ризику — з незалежного аналізу, це не юридичний висновок.' }
+  : { plenary: 'Plenary session', today: 'In parliament today', next: 'Next session of parliament', last: 'Latest session of parliament', all: 'Full agenda', allAn: 'Full analysis', cal: 'Session calendar', doc: 'Agenda', an: 'Analysis', card: 'Rada record ↗', note: 'Risk ratings come from an independent analysis and are not legal advice. Agenda details and analysis are in Ukrainian.' };
+const url = day && dayUrl(day.date, lang);
+---
+{day && (
+  <section class="section soft ag-strip" data-date={day.date}><div class="wrap">
+    <div class="head">
+      <div>
+        <div class="eyebrow">{L.plenary} · {fmtDay(day.date, lang)}</div>
+        <h2><span data-when data-today={L.today} data-next={L.next}>{L.last}</span>: {countLabel(day.items.length, lang)}</h2>
+      </div>
+      <div class="acts">
+        <a class="ag-btn" href={`${url}#poriadok`} data-ag="doc">{L.all}</a>
+        <a class="ag-btn" href={`${url}#analiz`} data-ag="an">{L.allAn}</a>
+        <a class="ag-btn dark" href={href('agenda', lang)}>{L.cal} →</a>
+      </div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label={L.doc}>
+      {day.items.map((b) => (
+        <li class="card">
+          <div class="ag-top"><strong>№{b.no}</strong><span class={`ag-risk ${riskClass[b.risk]}`}>{riskLabel(b.risk, lang)}</span></div>
+          <span class="stage">{stageLabel(b.stage, lang)}</span>
+          <h3>{b.title[lang] ?? b.title.uk}</h3>
+          <p>{b.gist[lang] ?? b.gist.uk}</p>
+          <div class="two">
+            <a class="ag-btn" href={`${url}#${b.no}`} data-ag="doc" data-no={b.no}>{L.doc}</a>
+            <a class="ag-btn accent" href={`${url}#analiz-${b.no}`} data-ag="an" data-no={b.no}>{L.an}</a>
+          </div>
+          <a class="ext" href={cardUrl(b.card)} target="_blank" rel="noopener">{L.card}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="note muted">{L.note}</p>
+  </div></section>
+)}
+{day && <AgendaDialog lang={lang} />}
+
+<script>
+  // Сайт статичний, тому «сьогодні» визначаємо в браузері за київським часом.
+  const s = document.querySelector<HTMLElement>('.ag-strip');
+  const w = s?.querySelector<HTMLElement>('[data-when]');
+  if (s && w) {
+    const now = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    if (s.dataset.date === now) w.textContent = w.dataset.today!;
+    else if (s.dataset.date! > now) w.textContent = w.dataset.next!;
+  }
+</script>
+
+<style>
+  .ag-strip { padding: 40px 0; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  .head h2 { margin: 6px 0 0; }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cards { list-style: none; margin: 0; padding: 2px 2px 12px; display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; }
+  .cards > li { flex: 0 0 min(330px, 86%); scroll-snap-align: start; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .stage { font-size: .82rem; color: var(--muted); }
+  .cards h3 { font-size: 1.08rem; line-height: 1.3; margin: 0; }
+  .cards p { margin: 0; font-size: .9rem; color: var(--ink-2); flex: 1; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .two .ag-btn { padding-inline: 6px; }
+  .ext { font-size: .9rem; font-weight: 600; color: var(--accent-ink); text-decoration: none; padding: 6px 0; }
+  .note { font-size: .82rem; margin: 6px 0 0; }
+  @media (max-width: 640px) { .acts { width: 100%; } .acts .ag-btn { flex: 1 1 45%; } }
+</style>

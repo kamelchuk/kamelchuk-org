@@ -1,0 +1,90 @@
+---
+// Вікно поверх сторінки для посилань з data-ag="doc|an" (data-no — номер питання).
+// Вміст бере зі сторінки дня; якщо не вдалося (або JS вимкнено), посилання просто веде на неї.
+import '../styles/agenda.css';
+import type { Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const uk = lang === 'uk';
+const L = uk
+  ? { doc: 'Порядок денний', an: 'Аналіз питань', pdf: 'Завантажити PDF', close: 'Закрити', nav: 'Питання' }
+  : { doc: 'Agenda', an: 'Analysis', pdf: 'Download PDF', close: 'Close', nav: 'Items' };
+---
+<dialog class="ag-dialog" id="ag-dialog" aria-labelledby="ag-dialog-title" data-doc={L.doc} data-an={L.an}>
+  <div class="ag-bar">
+    <div class="ag-bar-t"><span data-date></span><strong id="ag-dialog-title"></strong></div>
+    <button type="button" class="ag-btn" data-switch></button>
+    <a class="ag-btn dark" data-pdf download>{L.pdf}</a>
+    <button type="button" class="ag-btn ag-x" data-close aria-label={L.close}>×</button>
+  </div>
+  <nav class="ag-chips" aria-label={L.nav}></nav>
+  <div class="ag-scroll" tabindex="-1"></div>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('#ag-dialog');
+  if (dlg) {
+    type Mode = 'doc' | 'an';
+    const $ = <T extends HTMLElement>(s: string) => dlg.querySelector<T>(s)!;
+    const scroll = $('.ag-scroll'), chips = $('.ag-chips'), sw = $('[data-switch]'), pdf = $<HTMLAnchorElement>('[data-pdf]');
+    const cache = new Map<string, Document>();
+    let url = '', mode: Mode = 'doc', no = '';
+    if (history.state?.ag) history.replaceState(null, '');
+
+    const show = () => {
+      const page = cache.get(url)!;
+      const src = page.querySelector(mode === 'doc' ? '.ag-list' : '.ag-an')!;
+      dlg.classList.toggle('side', mode === 'an');
+      $('#ag-dialog-title').textContent = dlg.dataset[mode]!;
+      $('[data-date]').textContent = page.querySelector('[data-ag-date]')?.textContent ?? '';
+      sw.textContent = dlg.dataset[mode === 'doc' ? 'an' : 'doc']!;
+      const file = page.querySelector('[data-ag-pdf]')?.getAttribute('href');
+      pdf.hidden = mode === 'doc' || !file;
+      if (file) pdf.href = file;
+      scroll.replaceChildren(document.importNode(src, true));
+      chips.replaceChildren(...[...page.querySelectorAll('.ag-row')].map((r) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = r.id;
+        b.setAttribute('aria-pressed', String(r.id === no));
+        b.addEventListener('click', () => { no = r.id; show(); });
+        return b;
+      }));
+      if (!dlg.open) {
+        dlg.showModal();
+        document.documentElement.style.overflow = 'hidden';
+        history.pushState({ ag: 1 }, '');
+      }
+      const el = no ? scroll.querySelector(`[id="${mode === 'doc' ? '' : 'analiz-'}${no}"]`) : null;
+      el?.classList.add('on');
+      scroll.scrollTop = el ? el.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - 12 : 0;
+      const chip = chips.querySelector<HTMLElement>('[aria-pressed="true"]');
+      chips.scrollLeft = chip ? chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2 : 0;
+      scroll.focus({ preventScroll: true });
+    };
+
+    document.addEventListener('click', async (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-ag]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const next = a.pathname;
+      try {
+        if (!cache.has(next)) {
+          const r = await fetch(next);
+          if (!r.ok) throw new Error(String(r.status));
+          cache.set(next, new DOMParser().parseFromString(await r.text(), 'text/html'));
+        }
+        url = next; mode = a.dataset.ag as Mode; no = a.dataset.no ?? '';
+        show();
+      } catch { location.href = a.href; }
+    });
+    sw.addEventListener('click', () => { mode = mode === 'doc' ? 'an' : 'doc'; show(); });
+    $('[data-close]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    // Кнопка «Назад» на телефоні закриває вікно, а не сторінку.
+    dlg.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+      if (history.state?.ag) history.back();
+    });
+    addEventListener('popstate', () => { if (dlg.open) dlg.close(); });
+  }
+</script>
