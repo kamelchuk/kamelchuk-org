@@ -1,0 +1,48 @@
+---
+// Цифри й рядки звітів: спільні для «Діяльності» (темна секція) і сторінки «Звіти».
+import type { Lang } from '../data/site';
+import data from '../data/bills.json';
+import { reports } from '../data/activity';
+import { href } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const uk = lang === 'uk';
+const fmt = (d: string) => d.split('-').reverse().join('.');
+const docs = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'документ' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'документи' : 'документів');
+const stats = [
+  [data.stats.own, uk ? 'власних ініціатив' : 'own initiatives'],
+  [data.stats.ownPassed, uk ? 'з них стали законами або постановами' : 'of them became laws or resolutions'],
+  [data.stats.coauthored, uk ? `${docs(data.stats.coauthored)} у співавторстві` : 'co-authored documents'],
+  [data.stats.coauthoredLaws, uk ? 'з них підписані як закони' : 'of them signed into law'],
+];
+---
+<div class="rs">{stats.map(([n, l]) => <div><b>{n}</b><span>{l}</span></div>)}</div>
+<ul class="rr">
+  {reports.map((r) => (
+    <li>
+      <div class="tx"><h3>{r[lang][0]}</h3><p>{r[lang][1]}</p></div>
+      {r.asOf
+        ? <><span class="dt">{uk ? 'станом на' : 'as of'} {fmt(r.asOf)}</span>{r.to && <a href={`${href('activity', lang)}${r.to}`}>{uk ? 'Дивитися' : 'View'} →</a>}</>
+        : <span class="soon">{uk ? 'Готується' : 'In preparation'}</span>}
+    </li>
+  ))}
+</ul>
+<p class="src">{uk ? 'Джерело' : 'Source'}: <a href={data.source} target="_blank" rel="noopener">{uk ? 'Портал відкритих даних Верховної Ради України' : 'Open Data Portal of the Verkhovna Rada of Ukraine'}</a>.</p>
+
+<style>
+  .rs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 28px 0 32px; }
+  .rs b { display: block; font-family: var(--font-head); font-size: 2.5rem; line-height: 1.1; color: var(--accent-ink); }
+  .rs span { font-size: .9rem; }
+  .rr { list-style: none; margin: 0; padding: 0; }
+  .rr li { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+  .tx { flex: 1 1 260px; min-width: 0; }
+  .tx h3 { font-size: 1.06rem; margin: 0; }
+  .tx p { margin: 3px 0 0; font-size: .94rem; opacity: .8; }
+  .dt { font-size: .88rem; opacity: .8; }
+  .rr a { font-weight: 700; font-size: .9rem; color: var(--accent-ink); text-decoration: none; padding: 10px 0; }
+  .soon { font-size: .82rem; font-weight: 700; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px; }
+  .src { font-size: .88rem; opacity: .85; margin: 18px 0 0; }
+  :global(.dark) .rs b, :global(.dark) .rr a { color: var(--accent); }
+  :global(.dark) .rr li { border-color: rgba(255,255,255,.16); }
+  @media (max-width: 760px) { .rs { grid-template-columns: 1fr 1fr; } }
+</style>
