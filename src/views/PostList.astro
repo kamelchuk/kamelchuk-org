@@ -12,7 +12,7 @@ const s = t(lang); const uk = lang === 'uk';
 const items = (await getCollection(kind, (e) => e.id.startsWith(lang + '/') && !e.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 const lead = kind === 'news'
   ? (uk ? 'Новини за п\'ятьма напрямами: сильна держава, енергетика, Європа, справедливість для військових і громадян, нова команда.' : 'News across five areas: a strong state, energy, Europe, fairness for soldiers and citizens, a new team.')
-  : (uk ? 'Позиції та аналітика Юрія Камельчука.' : 'Positions and analysis by Yurii Kamelchuk.');
+  : (uk ? 'Позиції та аналітика Юрія Камельчука.' : 'Positions and analysis by Yuriy Kamelchuk.');
 ---
 <Base lang={lang} title={s[kind]} alt={href(kind, uk ? 'en' : 'uk')}>
   <PageHead eyebrow={s[kind]} title={s[kind]} lead={lead} />

@@ -1,39 +1,249 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
 import { getCollection } from 'astro:content';
 import type { Lang } from '../data/site';
 import { photos, socials } from '../data/site';
+import { askTopics, bio, bioLengths, captions, pressContact, pressPhotos, pressVideos } from '../data/media-kit';
+import bills from '../data/bills.json';
 import { t, href, fmtDate } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const s = t(lang); const uk = lang === 'uk';
-const videos = (await getCollection('media', (e) => e.id.startsWith(lang + '/') && !e.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const files = '/files/media';
 const yt = socials.find((x) => x.name === 'YouTube')!.url;
-// Фото для ЗМІ: оригінали у високій якості. Замінити на затверджені фото.
-const press = [
-  { src: photos.portrait, full: photos.portraitFull, title: uk ? 'Портрет' : 'Portrait' },
-];
+const news = (await getCollection('news', (e) => e.id.startsWith(lang + '/') && !e.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const caps = [...captions.map((c) => c[lang]), ...(uk ? [{ ...captions[0].en, when: 'Англійською' }] : [])];
+// 1 документ, 2 документи, 5 документів
+const form = (n: number, one: string, few: string, many: string) => ({ one, few } as Record<string, string>)[new Intl.PluralRules('uk').select(n)] ?? many;
+const st = bills.stats;
+const numbers: [number, string][] = uk
+  ? [[st.own, form(st.own, 'власна законодавча ініціатива', 'власні законодавчі ініціативи', 'власних законодавчих ініціатив')], [st.ownPassed, 'з них стали законами або постановами'], [st.coauthored, `${form(st.coauthored, 'документ', 'документи', 'документів')} у співавторстві`], [67, 'виступів із трибуни Верховної Ради']]
+  : [[st.own, 'own legislative initiatives'], [st.ownPassed, 'of them became laws or resolutions'], [st.coauthored, 'co-authored documents'], [67, 'speeches from the rostrum of the Verkhovna Rada']];
+const tabs = uk
+  ? [['pidpys', 'Як підписати'], ['bio', 'Біографія'], ['photo', 'Фото'], ['video', 'Відео'], ['temy', 'Теми й тексти'], ['tsyfry', 'Цифри'], ['kontakt', 'Контакт']]
+  : [['pidpys', 'Captions'], ['bio', 'Biography'], ['photo', 'Photos'], ['video', 'Videos'], ['temy', 'Topics and texts'], ['tsyfry', 'Figures'], ['kontakt', 'Contact']];
+const copy = uk ? 'Копіювати' : 'Copy';
+const other = uk ? 'en' : 'uk';
 ---
-<Base lang={lang} title={s.media} alt={href('media', uk ? 'en' : 'uk')}>
-  <PageHead eyebrow={s.media} title={s.media} lead={uk ? 'Ефіри, інтерв\'ю та фото для засобів масової інформації.' : 'Broadcasts, interviews and photos for the press.'} />
-  <nav class="wrap sub"><a href="#video">{uk ? 'Відео' : 'Video'}</a><a href="#photo">{uk ? 'Фото для ЗМІ' : 'Press photos'}</a></nav>
-  <section class="section" id="video"><div class="wrap">
-    <h2>{s.mediaTitle}</h2>
-    {videos.length ? <div class="grid g3">{videos.map((v) => (
-      <div class="card" style="padding:0;overflow:hidden">
-        <iframe src={`https://www.youtube-nocookie.com/embed/${v.data.youtube}`} title={v.data.title} loading="lazy" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe>
-        <div style="padding:18px"><time class="muted">{fmtDate(v.data.date, lang)}</time><h3 style="font-size:1.05rem;margin-top:6px">{v.data.title}</h3><p class="muted">{v.data.excerpt}</p></div>
-      </div>))}</div>
-    : <div class="placeholder">{uk ? 'Перші відео з\'являться після затвердження нарізок.' : 'The first clips will appear once approved.'} <a href={yt} target="_blank" rel="noopener">YouTube ↗</a></div>}
+<Base lang={lang} title={s.media} alt={href('media', other)} description={uk ? 'Біографія, фото, відео й тексти Юрія Камельчука для журналістів, редакторів і організаторів подій.' : 'Biography, photos, videos and texts on Yuriy Kamelchuk for journalists, editors and event organisers.'}>
+  <section class="hero"><div class="wrap hero-in">
+    <div class="hero-t">
+      <div class="eyebrow">{s.about}</div>
+      <h1>{s.media}</h1>
+      <p>{uk ? 'Для журналістів, редакторів і організаторів подій. Біографія, фото, відео й тексти, які можна одразу брати в роботу.' : 'For journalists, editors and event organisers. A biography, photos, videos and texts, ready to use.'}</p>
+      <div class="row">
+        <a class="btn btn-primary" href={`${files}/kamelchuk-media-kit-${lang}.zip`} download>{uk ? 'Завантажити все одним файлом' : 'Download everything in one file'}</a>
+        <a class="btn btn-ghost" href="#kontakt">{uk ? 'Запросити на інтерв\'ю' : 'Request an interview'}</a>
+      </div>
+    </div>
+    <img src={photos.portrait} alt={s.name} />
   </div></section>
-  <section class="section soft" id="photo"><div class="wrap">
-    <h2>{uk ? 'Фото для ЗМІ' : 'Press photos'}</h2>
-    <p class="muted">{uk ? 'Актуальні фотографії для публікацій. Використання дозволене із зазначенням джерела kamelchuk.org.' : 'Current photos for publication. Free to use with credit to kamelchuk.org.'}</p>
-    <div class="grid g3" style="margin-top:24px">{press.map((p) => (
-      <figure class="card" style="padding:0;overflow:hidden;margin:0">
-        <img src={p.src} alt={p.title} loading="lazy" style="aspect-ratio:4/5;object-fit:cover;width:100%" />
-        <figcaption style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><strong>{p.title}</strong><a class="tag" href={p.full} download target="_blank">{uk ? 'Завантажити' : 'Download'}</a></figcaption>
+
+  <nav class="tabs" aria-label={uk ? 'Розділи сторінки' : 'Page sections'}><div class="wrap">{tabs.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</div></nav>
+
+  <section class="section" id="pidpys"><div class="wrap">
+    <div class="eyebrow">{uk ? 'Титри й підписи' : 'On-screen and print captions'}</div>
+    <h2>{uk ? 'Як підписати' : 'How to caption'}</h2>
+    <p class="muted">{uk ? 'Точні посади для титрів, анонсів і публікацій.' : 'Exact titles for on-screen captions, announcements and publications.'}</p>
+    <div class="card caps">{caps.map((c) => (
+      <div class="cap" data-copy-box>
+        <div><span class="muted">{c.when}</span><p data-copy-text>{c.text}</p></div>
+        <button type="button" class="copy" data-copy>{copy}</button>
+      </div>))}</div>
+  </div></section>
+
+  <section class="section soft" id="bio"><div class="wrap">
+    <div class="eyebrow">{uk ? 'Опис і резюме' : 'Profile and CV'}</div>
+    <h2>{uk ? 'Біографія' : 'Biography'}</h2>
+    <p class="muted">{uk ? 'Три обсяги: для анонсу, для статті та повне резюме.' : 'Three lengths: for an announcement, for an article and the full CV.'}</p>
+    <div class="row pick" data-pick hidden>{bioLengths.map((b) => (
+      <button type="button" aria-pressed={String(b.id === 'medium')} aria-controls={`bio-${b.id}`} data-size={b.id}>{b[lang][0]} <span>{b[lang][1]}</span></button>))}</div>
+    {bioLengths.map((b) => (
+      <div class="card bio" id={`bio-${b.id}`} data-copy-box>
+        <h3 data-bio-title>{b[lang][0]}</h3>
+        <div data-copy-text>{b.id === 'full'
+          ? <dl>{bio.full[lang].map(([k, v]) => <div><dt>{k as string}</dt><dd>{(v as string[]).map((x) => <p>{x}</p>)}</dd></div>)}</dl>
+          : <div class="prose">{bio[b.id][lang].map((p) => <p>{p}</p>)}</div>}</div>
+        <div class="row">
+          <button type="button" class="copy" data-copy>{copy}</button>
+          <a class="btn btn-outline" href={`${files}/kamelchuk-bio-${b.id}-${lang}.docx`} download>Word</a>
+          <a class="btn btn-outline" href={`${files}/kamelchuk-bio-${b.id}-${lang}.pdf`} download>PDF</a>
+          <a class="btn btn-outline" href={`${href('media', other)}#bio`} hreflang={other}>{uk ? 'English' : 'Українською'}</a>
+        </div>
+      </div>))}
+  </div></section>
+
+  <section class="section" id="photo"><div class="wrap">
+    <div class="eyebrow">{uk ? 'Для друку й сайтів' : 'For print and web'}</div>
+    <h2>{uk ? 'Фото' : 'Photos'}</h2>
+    <p class="muted">{uk ? 'Використання дозволене із зазначенням джерела kamelchuk.org.' : 'Free to use with credit to kamelchuk.org.'}</p>
+    <div class="photos">{pressPhotos.map((p) => (
+      <figure class="card">
+        <img src={p.src} alt={`${s.name}. ${p[lang]}`} loading="lazy" />
+        <figcaption><span><strong>{p[lang]}</strong><span class="muted">{p.size}</span></span><a href={p.src} download>{uk ? 'Завантажити' : 'Download'}</a></figcaption>
       </figure>))}</div>
   </div></section>
+
+  <section class="section soft" id="video"><div class="wrap">
+    <div class="head"><div><div class="eyebrow">{s.mediaTitle}</div><h2>{uk ? 'Відео' : 'Videos'}</h2></div>
+      <a class="btn btn-outline" href={yt} target="_blank" rel="noopener">{uk ? 'Увесь канал на YouTube' : 'Full YouTube channel'}</a></div>
+    <div class="grid g3">{pressVideos.map((v) => (
+      <a class="card vid" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener">
+        <span class="thumb"><img src={`/images/media/${v.id}.jpg`} alt="" loading="lazy" width="640" height="360" /><span>{v.length}</span></span>
+        <h3>{v[lang]}</h3>
+      </a>))}</div>
+    {!uk && <p class="muted note">The videos are in Ukrainian.</p>}
+  </div></section>
+
+  <section class="section" id="temy"><div class="wrap">
+    <div class="eyebrow">{uk ? 'Коментарі й заяви' : 'Comments and statements'}</div>
+    <h2>{uk ? 'Теми й тексти' : 'Topics and texts'}</h2>
+    <div class="two">
+      <div><h3>{uk ? 'Про що можна запитати' : 'What you can ask about'}</h3>
+        {askTopics[lang].map(([a, b]) => <div class="line"><strong>{a}</strong><p class="muted">{b}</p></div>)}</div>
+      <div><h3>{uk ? 'Тексти для публікації' : 'Texts for publication'}</h3>
+        {news.map((n) => <a class="line" href={`${href('news', lang)}${n.id.split('/')[1]}/`}><time class="muted">{fmtDate(n.data.date, lang)}</time><strong>{n.data.title}</strong></a>)}
+        <a class="btn btn-outline all" href={href('news', lang)}>{s.allNews}</a></div>
+    </div>
+  </div></section>
+
+  <section class="section dark" id="tsyfry"><div class="wrap">
+    <div class="eyebrow">{uk ? 'Перевірені дані' : 'Verified data'}</div>
+    <h2>{uk ? 'Факти в цифрах' : 'Facts in figures'}</h2>
+    <div class="nums">{numbers.map(([n, label]) => <div><strong>{n}</strong><span>{label}</span></div>)}</div>
+    <p class="src">{uk ? 'Законопроєкти: станом на' : 'Bills: as of'} {fmtDate(new Date(bills.updated), lang).replace(/\.$/, '')}. {uk ? 'Виступи: станом на' : 'Speeches: as of'} {fmtDate(new Date('2026-11-23'), lang).replace(/\.$/, '')}. {uk ? 'Джерело: ' : 'Source: '}<a href="https://data.rada.gov.ua" target="_blank" rel="noopener">{uk ? 'Портал відкритих даних Верховної Ради України' : 'Open Data Portal of the Verkhovna Rada of Ukraine'}</a>.</p>
+  </div></section>
+
+  <section class="section soft" id="kontakt"><div class="wrap">
+    <div class="eyebrow">{uk ? 'Інтерв\'ю, коментарі, ефіри' : 'Interviews, comments, broadcasts'}</div>
+    <h2>{uk ? 'Контакт для медіа' : 'Media contact'}</h2>
+    <div class="two contact">
+      <div class="card"><strong class="who">{s.name}</strong>
+        <p class="ways"><a href={`tel:${pressContact.phone.replace(/\s/g, '')}`}>{pressContact.phone}</a><a href={`mailto:${pressContact.email}`}>{pressContact.email}</a></p>
+        <p class="muted">{uk ? 'У запиті вкажіть медіа, тему, формат і час, до якого потрібна відповідь.' : 'Please state your outlet, the topic, the format and your deadline.'}</p></div>
+      <div><h3>{uk ? 'Офіційні сторінки' : 'Official pages'}</h3>
+        <div class="row soc">{socials.map((x) => <a href={x.url} target="_blank" rel="noopener">{x.name}</a>)}</div></div>
+    </div>
+  </div></section>
+  <span class="sr" role="status" data-status></span>
 </Base>
-<style>.sub { display: flex; gap: 20px; padding-top: 20px; } .sub a { font-weight: 700; color: var(--accent-ink); text-decoration: none; }</style>
+
+<script>
+  const uk = document.documentElement.lang === 'uk';
+  const status = document.querySelector<HTMLElement>('[data-status]');
+
+  // Три обсяги біографії: без JavaScript видно всі, з ним — лише вибраний.
+  const pick = document.querySelector<HTMLElement>('[data-pick]');
+  if (pick) {
+    const buttons = [...pick.querySelectorAll<HTMLButtonElement>('button')];
+    const show = (size: string) => buttons.forEach((b) => {
+      const on = b.dataset.size === size;
+      b.setAttribute('aria-pressed', String(on));
+      document.getElementById(`bio-${b.dataset.size}`)!.hidden = !on;
+    });
+    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.size!)));
+    document.querySelectorAll<HTMLElement>('[data-bio-title]').forEach((h) => { h.hidden = true; });
+    pick.hidden = false;
+    show('medium');
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const label = btn.textContent;
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      const box = btn.closest('[data-copy-box]')!.querySelector<HTMLElement>('[data-copy-text]')!;
+      let msg = uk ? 'Скопійовано' : 'Copied';
+      try { await navigator.clipboard.writeText(box.innerText.trim()); }
+      catch {
+        // Браузер не дозволив: виділяємо текст, щоб його можна було скопіювати вручну.
+        getSelection()?.selectAllChildren(box);
+        msg = uk ? 'Текст виділено' : 'Text selected';
+      }
+      btn.textContent = msg;
+      if (status) status.textContent = msg;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { btn.textContent = label; if (status) status.textContent = ''; }, 2500);
+    });
+  });
+</script>
+
+<style>
+  .hero { background: var(--ink-2); color: #fff; }
+  .hero .eyebrow { color: var(--accent); }
+  .hero-in { display: flex; gap: 48px; align-items: flex-end; justify-content: space-between; }
+  .hero-t { padding: 52px 0 48px; align-self: center; }
+  .hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin: .2em 0 .35em; }
+  .hero p { max-width: 580px; margin: 0; color: rgba(255,255,255,.85); }
+  .hero img { flex: 0 0 320px; width: 320px; height: 340px; object-fit: cover; object-position: 50% 12%; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .tabs { border-bottom: 1px solid var(--line); }
+  .tabs .wrap { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
+  .tabs a { flex: none; padding: 14px 0; font-family: var(--font-head); font-weight: 600; font-size: .94rem; text-decoration: none; color: var(--ink-2); }
+  .tabs a:hover { color: var(--accent-ink); }
+  section[id] { scroll-margin-top: 72px; }
+  .copy { min-height: 44px; min-width: 132px; padding: 0 16px; border-radius: 999px; border: 1px solid #9aa0ad; background: #fff; color: var(--ink); font-family: var(--font-head); font-weight: 600; font-size: .88rem; cursor: pointer; }
+  .copy:hover { border-color: var(--accent-ink); }
+  .caps { margin-top: 28px; padding: 4px 24px; }
+  .cap { display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .cap + .cap { border-top: 1px solid var(--line); }
+  .cap span { font-size: .88rem; }
+  .cap p { margin: 2px 0 0; font-size: 1.06rem; font-weight: 600; }
+  .cap .copy { flex: none; }
+  .pick button { min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 2px solid var(--ink-2); background: transparent; color: var(--ink-2); font-family: var(--font-head); font-weight: 600; font-size: .94rem; cursor: pointer; }
+  .pick button span { font-weight: 500; font-size: .82rem; }
+  .pick button[aria-pressed="true"] { background: var(--ink-2); color: #fff; }
+  .pick[hidden], .bio[hidden], h3[hidden] { display: none; }
+  .bio { margin-top: 20px; padding: clamp(20px, 3vw, 32px); }
+  .bio .row .btn { min-height: 44px; padding: 0 20px; }
+  .bio dl { margin: 0; }
+  .bio dl > div { display: grid; grid-template-columns: 180px 1fr; gap: 2px 24px; padding: 13px 0; }
+  .bio dl > div + div { border-top: 1px solid var(--line); }
+  .bio dt { font-family: var(--font-head); font-weight: 600; color: var(--accent-ink); }
+  .bio dd, .bio dd p { margin: 0; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+  figure { margin: 0; padding: 0; overflow: hidden; }
+  figure img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #e6e9ef; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 14px 16px; }
+  figcaption strong { display: block; font-family: var(--font-head); font-size: .97rem; }
+  figcaption .muted { font-size: .88rem; }
+  figcaption a { padding: 10px 0; font-weight: 700; font-size: .9rem; color: var(--accent-ink); text-decoration: none; }
+  .head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; margin-bottom: 28px; }
+  .head h2 { margin: 0; }
+  .vid { padding: 0; overflow: hidden; text-decoration: none; }
+  .thumb { position: relative; display: block; }
+  .thumb img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+  .thumb span { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(27,28,33,.9); color: #fff; font-size: .8rem; font-weight: 700; }
+  .vid h3 { padding: 18px; margin: 0; font-size: 1.03rem; line-height: 1.35; }
+  .vid:hover h3 { color: var(--accent-ink); }
+  .note { margin: 16px 0 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; margin-top: 30px; }
+  .line { display: block; padding: 13px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .line strong { display: block; font-family: var(--font-head); font-weight: 600; }
+  .line p { margin: 2px 0 0; } .line time { font-size: .88rem; }
+  a.line:hover strong { color: var(--accent-ink); }
+  .all { margin-top: 16px; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 30px; }
+  .nums strong { display: block; font-family: var(--font-head); font-size: 2.5rem; line-height: 1.1; color: var(--accent); }
+  .nums span { font-size: .94rem; color: rgba(255,255,255,.85); }
+  .src { margin: 28px 0 0; font-size: .9rem; color: rgba(255,255,255,.8); }
+  .contact { align-items: start; margin-top: 28px; gap: 24px 40px; }
+  .who { font-family: var(--font-head); font-size: 1.25rem; }
+  .ways { margin: 8px 0 12px; } .ways a { display: block; padding: 6px 0; font-size: 1.06rem; font-weight: 600; text-decoration: none; }
+  .contact .muted { margin: 0; }
+  .soc { gap: 10px; margin-top: 14px; }
+  .soc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid #cfd4dd; font-weight: 600; font-size: .9rem; text-decoration: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 820px) {
+    .hero-in { flex-direction: column; align-items: stretch; gap: 0; }
+    .hero-t { padding: 40px 0 28px; align-self: auto; }
+    .hero img { flex: none; margin: 0 auto; height: 260px; object-position: 50% 8%; }
+    .photos { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .two { grid-template-columns: 1fr; }
+    .nums { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .cap { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .pick button span { display: none; }
+    .bio dl > div { grid-template-columns: 1fr; }
+  }
+</style>

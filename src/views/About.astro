@@ -45,7 +45,7 @@ const bio = uk
     };
 const ld = {
   '@context': 'https://schema.org', '@type': 'Person',
-  name: uk ? 'Юрій Олександрович Камельчук' : 'Yurii Oleksandrovych Kamelchuk',
+  name: uk ? 'Юрій Олександрович Камельчук' : 'Yuriy Oleksandrovych Kamelchuk',
   birthDate: '1980-02-12', birthPlace: uk ? 'Львів' : 'Lviv',
   jobTitle: uk ? 'Народний депутат України' : 'Member of Parliament of Ukraine',
   alumniOf: [
@@ -57,7 +57,7 @@ const ld = {
 };
 ---
 <Base lang={lang} title={s.about} alt={href('about', uk ? 'en' : 'uk')}>
-  <PageHead eyebrow={s.about} title={uk ? 'Камельчук Юрій Олександрович' : 'Yurii Oleksandrovych Kamelchuk'} />
+  <PageHead eyebrow={s.about} title={uk ? 'Камельчук Юрій Олександрович' : 'Yuriy Oleksandrovych Kamelchuk'} />
   <section class="section"><div class="wrap ab">
     <img src={photos.portrait} alt={s.name} class="ph" />
     <div class="prose">
@@ -83,12 +83,13 @@ const ld = {
   <section class="section soft"><div class="wrap grid g3">
     {roles.map(([a, b]) => <div class="card"><h3>{a}</h3><p class="muted">{b}</p></div>)}
   </div></section>
-  <section class="section"><div class="wrap prose">
+  <section class="section" id="fakty"><div class="wrap prose">
     <h2>{uk ? 'Ключові факти' : 'Key facts'}</h2>
     <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>
   </div></section>
 </Base>
 <style>
+  #biography, #fakty { scroll-margin-top: 72px; }
   .ab { display: grid; grid-template-columns: 380px 1fr; gap: 48px; align-items: start; }
   .ph { border-radius: var(--radius); width: 100%; }
   .big { font-size: 1.2rem; font-weight: 600; }

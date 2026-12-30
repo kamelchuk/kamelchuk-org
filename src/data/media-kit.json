@@ -1,0 +1,54 @@
+{
+  "captions": [
+    { "uk": { "when": "Загальний підпис", "text": "Юрій Камельчук, народний депутат України, лідер партії «Українська Нація»" },
+      "en": { "when": "General caption", "text": "Yuriy Kamelchuk, Member of Parliament of Ukraine, leader of the Ukrainian Nation party" } },
+    { "uk": { "when": "Коли тема енергетика й тарифи", "text": "Юрій Камельчук, народний депутат України, лідер партії «Українська Нація», член Комітету Верховної Ради з питань енергетики та житлово-комунальних послуг" },
+      "en": { "when": "When the topic is energy and tariffs", "text": "Yuriy Kamelchuk, Member of Parliament of Ukraine, leader of the Ukrainian Nation party, member of the Verkhovna Rada Committee on Energy, Housing and Utilities" } },
+    { "uk": { "when": "Коли тема Європа й міжнародна політика", "text": "Юрій Камельчук, народний депутат України, лідер партії «Українська Нація», заступник члена Постійної делегації України в ПАРЄ" },
+      "en": { "when": "When the topic is Europe and foreign policy", "text": "Yuriy Kamelchuk, Member of Parliament of Ukraine, leader of the Ukrainian Nation party, substitute member of Ukraine's Permanent Delegation to PACE" } }
+  ],
+  "bio": {
+    "short": {
+      "uk": ["Юрій Камельчук – народний депутат України IX скликання, член Комітету Верховної Ради з питань енергетики та житлово-комунальних послуг, заступник члена Постійної делегації України в ПАРЄ. З квітня 2025 року очолює партію «Українська Нація»."],
+      "en": ["Yuriy Kamelchuk is a Member of the Verkhovna Rada of Ukraine (9th convocation), a member of its Committee on Energy, Housing and Utilities, and a substitute member of Ukraine's Permanent Delegation to the Parliamentary Assembly of the Council of Europe (PACE). He has led the Ukrainian Nation party since April 2025."]
+    },
+    "medium": {
+      "uk": [
+        "Юрій Камельчук – народний депутат України IX скликання. У 2019 році обраний в окрузі №124 на Львівщині. Працює в Комітеті Верховної Ради з питань енергетики та житлово-комунальних послуг. У Парламентській асамблеї Ради Європи є заступником члена Постійної делегації України.",
+        "У 2020–2022 роках очолював слідчу комісію парламенту, яка з'ясовувала причини збитковості вугільних підприємств. З квітня 2026 року входить до Тимчасової спеціальної комісії щодо взаємодії з національними рухами корінних народів Росії.",
+        "З квітня 2025 року очолює партію «Українська Нація».",
+        "Народився у Львові 12 лютого 1980 року. За першою освітою журналіст. Бізнесом займається з 1997 року, заснував понад 15 компаній. Заснував Центр Підтримки Військових і Центр Відновлення Ветеранів, керує Фондом Родини Камельчуків."
+      ],
+      "en": [
+        "Yuriy Kamelchuk is a Member of the Verkhovna Rada of Ukraine (9th convocation), elected in 2019 in District No. 124, Lviv region. He serves on the Committee on Energy, Housing and Utilities and is a substitute member of Ukraine's Permanent Delegation to the Parliamentary Assembly of the Council of Europe.",
+        "From 2020 to 2022 he chaired a parliamentary investigative commission on the causes of losses at coal enterprises. Since April 2026 he has been a member of the Temporary Special Commission on engagement with the national movements of the indigenous peoples of Russia.",
+        "He has led the Ukrainian Nation party since April 2025.",
+        "He was born in Lviv on 12 February 1980 and first trained as a journalist. In business since 1997, he has founded more than 15 companies. He founded the Military Support Center and the Veterans Recovery Center and runs the Kamelchuk Family Foundation."
+      ]
+    },
+    "full": {
+      "uk": [
+        ["Народження", ["12 лютого 1980 року, Львів."]],
+        ["Освіта", ["Львівський національний університет імені Івана Франка, факультет журналістики, 2003 рік.", "Київський національний університет імені Тараса Шевченка, магістр публічного управління та адміністрування, 2021 рік.", "Аспірантура факультету міжнародних відносин ЛНУ імені Івана Франка, навчається."]],
+        ["Бізнес", ["Підприємець з 1997 року. Заснував понад 15 компаній."]],
+        ["Верховна Рада", ["Народний депутат IX скликання з 29 серпня 2019 року, округ №124, Львівська область. Висунутий партією «Слуга народу», вийшов із неї у вересні 2024 року. Формально залишається членом фракції."]],
+        ["Комітет", ["Член Комітету з питань енергетики та житлово-комунальних послуг."]],
+        ["Комісії", ["Член Тимчасової спеціальної комісії щодо взаємодії з національними рухами малих та корінних народів Російської Федерації, з 30 квітня 2026 року.", "Голова Тимчасової слідчої комісії щодо причин збитковості вугільних підприємств, грудень 2020 – лютий 2022."]],
+        ["Міжнародна робота", ["Заступник члена Постійної делегації України в ПАРЄ.", "Учасник міжфракційного об'єднання «Ініціатива Трьох Морів».", "Заступник співголови груп дружби з Ізраїлем, Бельгією, Сінгапуром і Катаром."]],
+        ["Партія", ["Очолює партію «Українська Нація» з квітня 2025 року."]],
+        ["Громадська робота", ["Засновник Центру Підтримки Військових, Центру Відновлення Ветеранів, Української Бізнес Спільноти та Cardinal University. Керує Фондом Родини Камельчуків."]]
+      ],
+      "en": [
+        ["Born", ["12 February 1980, Lviv."]],
+        ["Education", ["Ivan Franko National University of Lviv, Faculty of Journalism, 2003.", "Taras Shevchenko National University of Kyiv, master's degree in Public Management and Administration, 2021.", "Postgraduate studies at the Faculty of International Relations, Ivan Franko National University of Lviv, ongoing."]],
+        ["Business", ["Entrepreneur since 1997. Founded more than 15 companies."]],
+        ["Verkhovna Rada", ["Member of Parliament of the 9th convocation since 29 August 2019, District No. 124, Lviv region. Nominated by the Servant of the People party, left it in September 2024. Formally remains a member of its parliamentary faction."]],
+        ["Committee", ["Member of the Committee on Energy, Housing and Utilities."]],
+        ["Commissions", ["Member of the Temporary Special Commission on engagement with the national movements of the small and indigenous peoples of the Russian Federation, since 30 April 2026.", "Chair of the Temporary Investigative Commission on the causes of losses at coal industry enterprises, December 2020 – February 2022."]],
+        ["International work", ["Substitute member of Ukraine's Permanent Delegation to PACE.", "Member of the cross-party parliamentary group \"Three Seas Initiative\".", "Deputy co-chair of the friendship groups with Israel, Belgium, Singapore and Qatar."]],
+        ["Party", ["Leader of the Ukrainian Nation party since April 2025."]],
+        ["Public work", ["Founder of the Military Support Center, the Veterans Recovery Center, the Ukrainian Business Community and Cardinal University. Runs the Kamelchuk Family Foundation."]]
+      ]
+    }
+  }
+}

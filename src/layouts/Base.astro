@@ -3,13 +3,14 @@ import '../styles/global.css';
 import type { Lang } from '../data/site';
 import { contacts, socials, tendertestUrl } from '../data/site';
 import { t, href, nav } from '../i18n';
-import { activityMenu, insideActivity } from '../data/activity';
+import { submenus } from '../data/menu';
 
 interface Props { lang: Lang; title?: string; description?: string; alt: string }
 const { lang, title, description, alt } = Astro.props;
 const s = t(lang);
-const menu = nav.filter((k) => !insideActivity.includes(k));
-const act = href('activity', lang);
+const subs = submenus(lang);
+const hidden = Object.values(subs).flatMap((x) => x.inside);
+const menu = nav.filter((k) => !hidden.includes(k));
 const fullTitle = title ? `${title} — ${s.name}` : `${s.name} — ${s.role}`;
 const desc = description ?? s.role;
 const path = Astro.url.pathname;
@@ -57,17 +58,19 @@ const ogImage = new URL('/images/og-image.jpg', site).href;
         <span>{lang === 'uk' ? 'Народний депутат України' : 'Member of Parliament of Ukraine'}</span>
       </a>
       <nav class="nav" id="nav">
-        {menu.map((k) => k === 'activity' ? (
-          <div class="has-sub">
-            <a href={act} class={['activity', ...insideActivity].some((x) => path.startsWith(href(x as typeof k, lang))) ? 'active' : ''}>{s[k]}</a>
-            <button type="button" class="sub-btn" aria-expanded="false" aria-controls="act-menu" aria-label={lang === 'uk' ? 'Показати розділи «Діяльності»' : 'Show Activity sections'}>
-              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
-            </button>
-            <div class="sub" id="act-menu">{activityMenu.map((m) => <a href={`${act}#${m.id}`}>{m[lang]}</a>)}</div>
-          </div>
-        ) : (
-          <a href={href(k, lang)} class={path.startsWith(href(k, lang)) ? 'active' : ''}>{s[k]}</a>
-        ))}
+        {menu.map((k) => {
+          const sub = subs[k];
+          const active = [k, ...(sub?.inside ?? [])].some((x) => path.startsWith(href(x, lang))) ? 'active' : '';
+          return sub ? (
+            <div class="has-sub">
+              <a href={href(k, lang)} class={active}>{s[k]}</a>
+              <button type="button" class="sub-btn" aria-expanded="false" aria-controls={`${k}-menu`} aria-label={sub.aria}>
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
+              </button>
+              <div class="sub" id={`${k}-menu`}>{sub.items.map((m) => <a href={m.href}>{m.label}{m.hint && <small>{m.hint}</small>}</a>)}</div>
+            </div>
+          ) : <a href={href(k, lang)} class={active}>{s[k]}</a>;
+        })}
       </nav>
       <div class="actions">
         <a class="lang" href={alt} aria-label="Switch language">{s.langSwitch}</a>
@@ -108,16 +111,16 @@ const ogImage = new URL('/images/og-image.jpg', site).href;
 </html>
 
 <script>
-  // Меню «Діяльність»: наведення працює через CSS, кнопка — для дотику й клавіатури.
-  const box = document.querySelector<HTMLElement>('.has-sub');
-  const btn = box?.querySelector<HTMLButtonElement>('.sub-btn');
-  if (box && btn) {
+  // Випадні списки меню: наведення працює через CSS, кнопка — для дотику й клавіатури.
+  document.querySelectorAll<HTMLElement>('.has-sub').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('.sub-btn');
+    if (!btn) return;
     const set = (open: boolean) => { box.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
     btn.addEventListener('click', () => set(!box.classList.contains('open')));
     document.addEventListener('click', (e) => { if (!box.contains(e.target as Node)) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('open')) { set(false); btn.focus(); } });
     box.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { set(false); document.getElementById('nav')?.classList.remove('open'); }));
-  }
+  });
 </script>
 
 <style>
@@ -159,11 +162,14 @@ const ogImage = new URL('/images/og-image.jpg', site).href;
     .has-sub:hover .sub, .has-sub.open .sub { display: block; margin-top: 12px; }
     .has-sub:hover::after { display: block; }
     .nav .sub a { display: block; padding: 10px 14px; border-radius: 10px; color: var(--ink); font-size: .92rem; }
+    .nav .sub small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); white-space: normal; }
+    .nav #about-menu a:first-child { background: #dffcf8; }
     .nav .sub a:hover { background: var(--bg-soft); color: var(--ink); }
   }
   @media (max-width: 1280px) {
     .has-sub { flex-direction: column; align-items: stretch; }
     .sub-btn { display: none; }
+    .nav .sub small { display: none; }
     .sub { display: grid; border-left: 1px solid #565963; margin-top: 8px; padding-left: 14px; }
     .nav .sub a { padding: 9px 0; color: rgba(255,255,255,.85); }
   }
