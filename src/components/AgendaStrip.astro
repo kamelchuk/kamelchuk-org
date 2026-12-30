@@ -9,8 +9,8 @@ const { lang } = Astro.props;
 const uk = lang === 'uk';
 const day = days[0];
 const L = uk
-  ? { plenary: 'Пленарне засідання', today: 'У Раді сьогодні', next: 'Наступне засідання Ради', last: 'Останнє засідання Ради', all: 'Весь порядок денний', allAn: 'Весь аналіз дня', cal: 'Календар засідань', doc: 'Порядок денний', an: 'Аналіз', card: 'Картка на сайті ВР ↗', note: 'Оцінка ризику — з незалежного аналізу, це не юридичний висновок.' }
-  : { plenary: 'Plenary session', today: 'In parliament today', next: 'Next session of parliament', last: 'Latest session of parliament', all: 'Full agenda', allAn: 'Full analysis', cal: 'Session calendar', doc: 'Agenda', an: 'Analysis', card: 'Rada record ↗', note: 'Risk ratings come from an independent analysis and are not legal advice. Agenda details and analysis are in Ukrainian.' };
+  ? { plenary: 'Пленарне засідання', today: 'У Раді сьогодні', other: 'Порядок денний Ради', all: 'Весь порядок денний', allAn: 'Весь аналіз дня', cal: 'Календар засідань', doc: 'Порядок денний', an: 'Аналіз', card: 'Картка на сайті ВР ↗', note: 'Оцінка ризику — з незалежного аналізу, це не юридичний висновок.' }
+  : { plenary: 'Plenary session', today: 'In parliament today', other: 'Parliament’s agenda', all: 'Full agenda', allAn: 'Full analysis', cal: 'Session calendar', doc: 'Agenda', an: 'Analysis', card: 'Rada record ↗', note: 'Risk ratings come from an independent analysis and are not legal advice. Agenda details and analysis are in Ukrainian.' };
 const url = day && dayUrl(day.date, lang);
 ---
 {day && (
@@ -18,7 +18,7 @@ const url = day && dayUrl(day.date, lang);
     <div class="head">
       <div>
         <div class="eyebrow">{L.plenary} · {fmtDay(day.date, lang)}</div>
-        <h2><span data-when data-today={L.today} data-next={L.next}>{L.last}</span>: {countLabel(day.items.length, lang)}</h2>
+        <h2><span data-when data-today={L.today}>{L.other}</span>: {countLabel(day.items.length, lang)}</h2>
       </div>
       <div class="acts">
         <a class="ag-btn" href={`${url}#poriadok`} data-ag="doc">{L.all}</a>
@@ -53,7 +53,6 @@ const url = day && dayUrl(day.date, lang);
   if (s && w) {
     const now = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     if (s.dataset.date === now) w.textContent = w.dataset.today!;
-    else if (s.dataset.date! > now) w.textContent = w.dataset.next!;
   }
 </script>
 
