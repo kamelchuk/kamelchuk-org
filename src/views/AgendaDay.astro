@@ -1,0 +1,56 @@
+---
+// Сторінка дня: /poriadok-dennyi/РРРР-ММ-ДД/ (#16210 — питання в переліку, #analiz-16210 — аналіз).
+// Друк цієї сторінки = PDF аналізу (scripts/agenda-pdf.mjs).
+import Base from '../layouts/Base.astro';
+import AgendaList from '../components/AgendaList.astro';
+import AgendaAnalysis from '../components/AgendaAnalysis.astro';
+import '../styles/agenda.css';
+import type { Lang } from '../data/site';
+import { type AgendaDay, dayUrl, fmtDay, countLabel } from '../data/agenda';
+import { href } from '../i18n';
+const { lang, day } = Astro.props as { lang: Lang; day: AgendaDay };
+const uk = lang === 'uk';
+const L = uk
+  ? { cal: 'Календар засідань', title: 'Порядок денний Верховної Ради', desc: 'Перелік питань і аналіз кожного з них', doc: 'Порядок денний', an: 'Аналіз питань', pdf: 'Завантажити аналіз (PDF)' }
+  : { cal: 'Session calendar', title: 'Verkhovna Rada agenda', desc: 'List of items and an analysis of each one (in Ukrainian)', doc: 'Agenda', an: 'Analysis', pdf: 'Download the analysis (PDF, in Ukrainian)' };
+const date = fmtDay(day.date, lang, false);
+---
+<Base lang={lang} title={`${L.title}, ${date}`} description={`${L.desc}. ${fmtDay(day.date, lang)}, ${countLabel(day.items.length, lang)}.`} alt={dayUrl(day.date, uk ? 'en' : 'uk')}>
+  <section class="page-head"><div class="wrap">
+    <a class="back" href={href('agenda', lang)}>← {L.cal}</a>
+    <h1>{L.title}<span class="pr" lang="uk">: аналіз питань</span></h1>
+    <p class="d"><span data-ag-date>{fmtDay(day.date, lang)}</span> · {countLabel(day.items.length, lang)}</p>
+    <div class="acts">
+      <a class="btn btn-ghost" href="#poriadok">{L.doc}</a>
+      <a class="btn btn-ghost" href="#analiz">{L.an}</a>
+      {day.analysisPdf && <a class="btn btn-primary" href={day.analysisPdf} data-ag-pdf download>{L.pdf}</a>}
+    </div>
+  </div></section>
+  <section class="section soft list" id="poriadok"><div class="wrap"><h2>{L.doc}</h2><AgendaList day={day} lang={lang} /></div></section>
+  <section class="section soft" id="analiz"><div class="wrap narrow"><h2>{L.an}</h2><AgendaAnalysis day={day} lang={lang} /></div></section>
+</Base>
+
+<style>
+  .back { color: var(--accent); text-decoration: none; font-weight: 600; font-size: .9rem; }
+  .pr { display: none; }
+  .d { margin: .6em 0 0; color: rgba(255,255,255,.75); }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .section { scroll-margin-top: 40px; }
+  .list { padding-bottom: 0; }
+  .narrow :global(.ag-an) { max-width: 860px; }
+  @media print {
+    @page { size: A4; margin: 16mm 15mm; }
+    :global(.site-header), :global(.site-footer), .list, .acts, .back, #analiz h2, :global(.ag-links) { display: none !important; }
+    :global(body) { font-size: 10.5pt; line-height: 1.45; }
+    .page-head { background: none; color: var(--ink); padding: 0 0 10px; }
+    .page-head h1 { font-size: 20pt; margin: 0; }
+    .pr { display: inline; }
+    .d { color: var(--muted); }
+    .section { background: none; padding: 0; }
+    .wrap { padding: 0; }
+    :global(.ag-art) { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0 0; }
+    :global(.ag-art h3), :global(.ag-top) { break-after: avoid; }
+    :global(.ag-verdict) { break-inside: avoid; print-color-adjust: exact; }
+    :global(.ag-risk) { print-color-adjust: exact; }
+  }
+</style>

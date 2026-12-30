@@ -1,0 +1,6 @@
+---
+import V from '../../views/AgendaDay.astro';
+import { days } from '../../data/agenda';
+export const getStaticPaths = () => days.map((day) => ({ params: { date: day.date }, props: { day } }));
+---
+<V lang="uk" day={Astro.props.day} />

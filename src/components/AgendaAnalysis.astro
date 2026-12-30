@@ -1,0 +1,36 @@
+---
+import type { Lang } from '../data/site';
+import { type AgendaDay, cardUrl, dayUrl, riskClass, riskLabel, stageLabel } from '../data/agenda';
+interface Props { day: AgendaDay; lang: Lang }
+const { day, lang } = Astro.props;
+const uk = lang === 'uk';
+const url = dayUrl(day.date, lang);
+const prepared = day.date.split('-').reverse().join('.');
+const L = uk
+  ? { note: '', find: 'У порядку денному', card: 'Картка на сайті ВР ↗' }
+  : { note: 'The analysis is available in Ukrainian only.', find: 'In the agenda', card: 'Rada record ↗' };
+const parts = [['essence', 'Суть'], ['pros', 'Позитиви'], ['risks', 'Ризики'], ['attitude', 'Ставлення'], ['eu', 'Практика ЄС']] as const;
+---
+<div class="ag-an">
+  <p class="ag-intro">{L.note} <span lang="uk">Підготовлено {prepared} на основі порядку денного, карток законопроєктів, висновків експертів і публікацій ЗМІ.</span></p>
+  {day.items.map((b) => (
+    <article class="ag-art" id={`analiz-${b.no}`}>
+      <div class="ag-top"><strong>№{b.no}</strong><span class={`ag-risk ${riskClass[b.risk]}`}>{riskLabel(b.risk, lang)}</span><span class="muted">{stageLabel(b.stage, lang)}</span></div>
+      <div lang="uk">
+        <h3>{b.title.uk}</h3>
+        {parts.map(([k, label]) => {
+          const v = b.analysis[k];
+          return v && (Array.isArray(v)
+            ? <><p><strong>{label}.</strong></p><ul>{v.map((x) => <li>{x}</li>)}</ul></>
+            : <p><strong>{label}.</strong> {v}</p>);
+        })}
+        <p class="ag-verdict"><strong>Висновок.</strong> {b.analysis.verdict}</p>
+      </div>
+      <div class="ag-links">
+        <a href={`${url}#${b.no}`} data-ag="doc" data-no={b.no}>{L.find}</a>
+        <a href={cardUrl(b.card)} target="_blank" rel="noopener">{L.card}</a>
+      </div>
+    </article>
+  ))}
+  <p class="ag-src" lang="uk">Оцінки ризиків незалежні й аналітичні, це не юридичний висновок. Джерела: {day.sources}</p>
+</div>
